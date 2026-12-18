@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanji listesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #e7e5e0;
+    --accent: #b4232a;
+    --accent-soft: #fbeaea;
+    --chip: #f1efea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .jp { font-family: "Noto Sans JP", sans-serif; }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(247, 246, 243, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 20px 0;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; }
+  h1 .jp { color: var(--accent); font-size: 22px; }
+  .bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--muted);
+    padding: 10px 14px; border-bottom: 2px solid transparent;
+  }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab .n { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted); padding-bottom: 10px; cursor: pointer; user-select: none;
+  }
+  .toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  main { padding: 16px 20px 60px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th {
+    text-align: left; font-size: 12px; font-weight: 500; color: var(--muted);
+    padding: 10px 12px; background: #fbfaf8; border-bottom: 1px solid var(--line);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 15px; }
+  tr:last-child td { border-bottom: 0; }
+  tr.group td {
+    background: #fbfaf8; font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--muted); padding: 8px 12px; text-transform: uppercase;
+  }
+  tr.hidden-row td:not(.eye-cell) { opacity: 0.35; }
+  .eye-cell { width: 40px; padding-right: 0; }
+  .eye {
+    width: 30px; height: 30px; border-radius: 8px; border: 0; background: none; cursor: pointer;
+    color: #b8b4ac; display: grid; place-items: center;
+  }
+  .eye:hover { background: var(--chip); color: var(--ink); }
+  tr.hidden-row .eye { color: var(--accent); }
+  .eye svg { width: 18px; height: 18px; }
+  .kanji-cell { width: 72px; }
+  .kanji {
+    font-family: "Noto Sans JP", sans-serif; font-size: 30px; font-weight: 500; line-height: 1;
+    border: 0; background: none; cursor: pointer; padding: 6px 8px; border-radius: 8px; color: var(--ink);
+  }
+  .kanji:hover, .kanji.active { background: var(--accent-soft); color: var(--accent); }
+  .grade { width: 80px; text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  th.grade { text-align: right; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .w { font-family: "Noto Sans JP", sans-serif; display: inline-flex; flex-direction: column; line-height: 1.25; }
+  .w small { font-size: 11px; color: var(--muted); }
+  .dash { color: #c9c5bd; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
+  .pop {
+    position: absolute; z-index: 20; min-width: 160px; max-width: 260px;
+    background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 12px;
+    font-size: 14px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .pop::before {
+    content: ""; position: absolute; top: -6px; left: 22px; width: 12px; height: 12px;
+    background: var(--ink); transform: rotate(45deg); border-radius: 2px;
+  }
+  .pop .m { font-weight: 600; }
+  .pop .g { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 13px; color: #d6d3cd; }
+  .pop .g span { font-family: "Noto Sans JP", sans-serif; color: #fff; }
+  @media (max-width: 600px) {
+    header { padding: 12px 12px 0; }
+    main { padding: 12px 8px 60px; }
+    td { padding: 8px 6px; font-size: 14px; }
+    th { padding: 8px 6px; }
+    .kanji { font-size: 26px; padding: 4px 6px; }
+    .kanji-cell { width: 52px; }
+    .eye-cell { width: 34px; }
+    .grade { width: 52px; font-size: 12px; }
+    .words { gap: 4px 10px; }
+    .tab { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="jp">漢字</span> Kanji listesi</h1>
+    <div class="bar">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="tavsiye">Tavsiye<span class="n" id="n-tavsiye"></span></button>
+        <button class="tab" role="tab" data-tab="tum">Tüm liste<span class="n" id="n-tum"></span></button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="showHidden"> Gizlenenleri göster <span id="hiddenCount"></span></label>
+    </div>
+  </div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+
+<script src="data.js"></script>
+<script>
+  const parseRows = (txt) => txt.trim().split("\n").map(l => l.split("|"));
+
+  // "行く（いく）gitmek, 出す（だす）çıkarmak" → [{w, r, gloss}]
+  const WORD_RE = /([^\s,（）]+?)（([^）]+)）/g;
+  function parseWords(str) {
+    if (!str || str.trim() === "—") return [];
+    const out = [];
+    const matches = [...str.matchAll(WORD_RE)];
+    matches.forEach((m, i) => {
+      const end = m.index + m[0].length;
+      const next = i + 1 < matches.length ? matches[i + 1].index : str.length;
+      const gloss = str.slice(end, next).replace(/^[\s,、]+|[\s,、]+$/g, "");
+      out.push({ w: m[1].replace(/^[,、\s]+/, ""), r: m[2], gloss });
+    });
+    return out;
+  }
+
+  const DATA = {
+    tavsiye: parseRows(TAVSIYE).map(([k, konu, fiil, bilesik, anlam, sinif]) => ({
+      k, group: konu, a: parseWords(fiil), b: parseWords(bilesik), anlam, sinif
+    })),
+    tum: parseRows(TUM).map(([k, sinif, anlam, ornek]) => ({
+      k, group: sinif + ". sınıf", b: parseWords(ornek), anlam, sinif
+    }))
+  };
+
+  const store = {
+    get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+    set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+  };
+
+  let tab = store.get("kanji-tab", "tavsiye");
+  if (!DATA[tab]) tab = "tavsiye";
+  const hidden = { tavsiye: new Set(store.get("kanji-hidden-tavsiye", [])), tum: new Set(store.get("kanji-hidden-tum", [])) };
+  const showHiddenEl = document.getElementById("showHidden");
+  showHiddenEl.checked = store.get("kanji-show-hidden", false);
+
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7c1.9 0 3.5-.6 4.9-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const wordsHtml = list => list.length
+    ? `<div class="words">${list.map(x => `<span class="w">${esc(x.w)}<small>${esc(x.r)}</small></span>`).join("")}</div>`
+    : '<span class="dash">—</span>';
+  const gradeLabel = s => /^\d+$/.test(s) ? s + ". sınıf" : s;
+
+  function render() {
+    closePop();
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
+    document.getElementById("n-tavsiye").textContent = DATA.tavsiye.length - hidden.tavsiye.size;
+    document.getElementById("n-tum").textContent = DATA.tum.length - hidden.tum.size;
+    const h = hidden[tab];
+    document.getElementById("hiddenCount").textContent = h.size ? `(${h.size})` : "";
+
+    const show = showHiddenEl.checked;
+    const isT = tab === "tavsiye";
+    const cols = isT ? 5 : 4;
+    let html = `<table><thead><tr><th class="eye-cell"></th><th class="kanji-cell">Kanji</th>` +
+      (isT ? `<th>Tek başına / fiil</th><th>Birleşik kelimeler</th>` : `<th>Örnek kelime</th>`) +
+      `<th class="grade">Sınıf</th></tr></thead><tbody>`;
+    let lastGroup = null, shown = 0;
+    DATA[tab].forEach((row, i) => {
+      const isHidden = h.has(row.k);
+      if (isHidden && !show) return;
+      if (row.group !== lastGroup) {
+        html += `<tr class="group"><td colspan="${cols}">${esc(row.group)}</td></tr>`;
+        lastGroup = row.group;
+      }
+      shown++;
+      html += `<tr class="${isHidden ? "hidden-row" : ""}">
+        <td class="eye-cell"><button class="eye" data-k="${esc(row.k)}" title="${isHidden ? "Göster" : "Gizle"}" aria-label="${isHidden ? "Göster" : "Gizle"}">${isHidden ? EYE_OFF : EYE_OPEN}</button></td>
+        <td class="kanji-cell"><button class="kanji" data-i="${i}">${esc(row.k)}</button></td>` +
+        (isT ? `<td>${wordsHtml(row.a)}</td><td>${wordsHtml(row.b)}</td>` : `<td>${wordsHtml(row.b)}</td>`) +
+        `<td class="grade">${esc(gradeLabel(row.sinif))}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    if (!shown) html = `<p class="empty">Bu listedeki bütün kanjileri gizledin. Görmek için "Gizlenenleri göster"i aç.</p>`;
+    document.getElementById("view").innerHTML = html;
+  }
+
+  // Popover
+  let pop = null, popBtn = null;
+  function closePop() {
+    if (pop) pop.remove();
+    if (popBtn) popBtn.classList.remove("active");
+    pop = popBtn = null;
+  }
+  function openPop(btn) {
+    const row = DATA[tab][+btn.dataset.i];
+    closePop();
+    pop = document.createElement("div");
+    pop.className = "pop";
+    let inner = `<div class="m">${esc(row.anlam)}</div>`;
+    const glosses = (row.a || []).filter(x => x.gloss);
+    if (glosses.length) {
+      inner += `<div class="g">${glosses.map(x => `<span>${esc(x.w)}</span>: ${esc(x.gloss)}`).join("<br>")}</div>`;
+    }
+    pop.innerHTML = inner;
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect();
+    const left = Math.min(r.left + window.scrollX - 8, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8);
+    pop.style.left = Math.max(8, left) + "px";
+    pop.style.top = (r.bottom + window.scrollY + 8) + "px";
+    btn.classList.add("active");
+    popBtn = btn;
+  }
+
+  document.addEventListener("click", e => {
+    const k = e.target.closest(".kanji");
+    const eye = e.target.closest(".eye");
+    const t = e.target.closest(".tab");
+    if (k) {
+      if (popBtn === k) closePop(); else openPop(k);
+      return;
+    }
+    if (eye) {
+      const set = hidden[tab];
+      set.has(eye.dataset.k) ? set.delete(eye.dataset.k) : set.add(eye.dataset.k);
+      store.set("kanji-hidden-" + tab, [...set]);
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+      return;
+    }
+    if (t) {
+      tab = t.dataset.tab;
+      store.set("kanji-tab", tab);
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (!e.target.closest(".pop")) closePop();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
+  showHiddenEl.addEventListener("change", () => { store.set("kanji-show-hidden", showHiddenEl.checked); render(); });
+
+  render();
+</script>
+</body>
+</html>
