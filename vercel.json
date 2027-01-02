@@ -3,13 +3,43 @@
   "rewrites": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "birliktejaponya.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "birliktejaponya.com"
+        }
+      ],
       "destination": "/japonya/index.html"
     },
     {
       "source": "/img/:file",
-      "has": [{ "type": "host", "value": "birliktejaponya.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "birliktejaponya.com"
+        }
+      ],
       "destination": "/japonya/img/:file"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "birliktejaponya.com"
+        }
+      ],
+      "destination": "/japonya/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "birliktejaponya.com"
+        }
+      ],
+      "destination": "/japonya/sitemap.xml"
     }
   ]
 }
