@@ -1,3 +1,15 @@
 {
-  "trailingSlash": true
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "birliktejaponya.com" }],
+      "destination": "/japonya/index.html"
+    },
+    {
+      "source": "/img/:file",
+      "has": [{ "type": "host", "value": "birliktejaponya.com" }],
+      "destination": "/japonya/img/:file"
+    }
+  ]
 }
